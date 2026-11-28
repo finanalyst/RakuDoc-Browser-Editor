@@ -68,7 +68,7 @@ const blobify = ( bUrl, data ) => {
 };
 function saveSource( filename, fileformat ) {
     let url;
-    if ( fileformat == 'HTML'  ) {
+    if ( fileformat == '.html'  ) {
         url = window.blobUrl;
     }
     else {
@@ -76,7 +76,6 @@ function saveSource( filename, fileformat ) {
         let blob = new Blob([source], { type: 'text/plain' });
         url = window.URL.createObjectURL(blob);
         fileName = filename + fileformat;
-
     }
     const link = document.createElement('a');
     link.href = url;
