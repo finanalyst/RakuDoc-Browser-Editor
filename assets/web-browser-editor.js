@@ -4,6 +4,7 @@ var renderFrame;
 var renderingPane;
 var initialContent;
 var fileName;
+var htmlNodes;
 // render state
 var RS_processing;
 var RS_failed;
@@ -201,13 +202,13 @@ window.addEventListener('load', function () {
         downloadForm.classList.add('hidden');
         return false // prevent default action
     });
-
     editor = ace.edit("editor");
     editor.session.setMode("ace/mode/rakudoc");
     editor.setTheme("ace/theme/dawn");
     editor.setOptions({
        behavioursEnabled: true,
        autoScrollEditorIntoView: true,
+       scrollPastEnd: 5,
        wrap: "free"
     });
     // credit: This javascript file is adapted from
@@ -237,8 +238,12 @@ window.addEventListener('load', function () {
                     if ( initialContent == null ) { fetchFile() };
                 }
                 else if ( parsedData.hasOwnProperty('html') && parsedData.html != '' ) {
-                    blobUrl = blobify(blobUrl, parsedData.html)
+                    blobUrl = blobify(blobUrl, parsedData.html);
                     renderFrame.src = blobUrl;
+                    renderFrame.addEventListener('load', ( doc ) => {
+                        htmlNodes = doc.target.contentDocument.querySelectorAll('[data-fileline]');
+                        rSynchSlides( editor, htmlNodes );
+                    })
                     if ( parsedData.renderState ) {
                         renderState('success')
                     }
@@ -275,6 +280,9 @@ window.addEventListener('load', function () {
         // wait for a period after typing to accumulate changes
         clearTimeout(timerId);
         timerId = setTimeout( sendSource(), 500 );
+    });
+    editor.session.on("changeScrollTop",  () => {
+        rSynchSlides( editor, htmlNodes )
     });
     if (browserSocket == null ) { connectRender() }
     // now fetch first file
